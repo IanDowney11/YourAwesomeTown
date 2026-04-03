@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Your Awesome Town</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+<!-- 3D Canvas -->
+<canvas id="canvas"></canvas>
+
+<!-- Loading screen -->
+<div id="loading">
+  <div class="loading-inner">
+    <h1>Your Awesome Town</h1>
+    <div class="loading-bar"><div class="loading-fill"></div></div>
+    <p>Loading your town...</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     TOWN HUD (visible in explore / build / drive mode)
+     ============================================================ -->
+<div id="hud-town">
+
+  <!-- Token counter -->
+  <div id="token-bar">
+    <span class="token-icon">🪙</span>
+    <span id="token-count">0</span>
+    <span class="token-label">tokens</span>
+  </div>
+
+  <!-- Daily tasks -->
+  <div id="task-panel">
+    <div class="panel-title">Daily Tasks</div>
+    <ul id="task-list"></ul>
+  </div>
+
+  <!-- Action buttons (top right) -->
+  <div id="action-btns">
+    <button id="btn-build">Build</button>
+    <button id="btn-undo">Undo</button>
+    <button id="btn-coins">+1000 Tokens</button>
+    <button id="btn-pause">☰</button>
+  </div>
+
+  <!-- Mode label -->
+  <div id="mode-label"></div>
+
+  <!-- Interact prompt -->
+  <div id="interact-prompt" style="display:none"></div>
+
+</div>
+
+<!-- ============================================================
+     HOUSE HUD (visible inside house)
+     ============================================================ -->
+<div id="hud-house" style="display:none">
+
+  <div id="token-bar-house">
+    <span class="token-icon">🪙</span>
+    <span id="token-count-house">0</span>
+    <span class="token-label">tokens</span>
+  </div>
+
+  <div id="action-btns-house">
+    <button id="btn-furnish">Decorate</button>
+    <button id="btn-undo-house">Undo</button>
+    <button id="btn-exit-house">Exit House</button>
+  </div>
+
+  <div id="interact-prompt-house" style="display:none">[E] Exit House</div>
+
+</div>
+
+<!-- ============================================================
+     BUILD PANEL (right side)
+     ============================================================ -->
+<div id="build-panel" style="display:none">
+  <div class="panel-title">Build Catalog<br><small>Click to select · R to rotate · Click ground to place</small></div>
+  <div id="build-catalog"></div>
+</div>
+
+<!-- ============================================================
+     FURNITURE PANEL (inside house)
+     ============================================================ -->
+<div id="furniture-panel" style="display:none">
+  <div class="panel-title">Furniture (Free!)<br><small>Click to select · R to rotate · Click floor to place</small></div>
+  <div id="furniture-catalog"></div>
+</div>
+
+<!-- ============================================================
+     CAR SHOP PANEL
+     ============================================================ -->
+<div id="carshop-panel" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title">Car Shop</div>
+    <div id="carshop-cars"></div>
+    <button id="btn-close-carshop" class="close-btn">Close</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     DIALOG BOX
+     ============================================================ -->
+<div id="dialog-box" style="display:none">
+  <div class="dialog-inner">
+    <div id="dialog-name" class="dialog-name"></div>
+    <div id="dialog-text" class="dialog-text"></div>
+    <button id="dialog-close" class="dialog-close-btn">OK</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     NOTIFICATION TOAST
+     ============================================================ -->
+<div id="notification"></div>
+
+<!-- ============================================================
+     PAUSE MENU
+     ============================================================ -->
+<div id="pause-menu" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title">Your Awesome Town</div>
+    <p style="color:#555;margin:0 0 16px">Paused</p>
+    <button id="btn-resume" class="menu-btn">Resume</button>
+    <div class="controls-hint">
+      <strong>Controls:</strong><br>
+      WASD / Arrow Keys — Move<br>
+      Mouse Drag — Rotate Camera<br>
+      E — Interact<br>
+      B — Toggle Build Mode<br>
+      R — Rotate (in build mode)<br>
+      Esc — Exit mode
+    </div>
+    <button id="btn-reset" class="menu-btn danger">Reset Game</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     MOBILE CONTROLS
+     ============================================================ -->
+<div id="mobile-controls">
+  <div id="joystick-zone">
+    <div id="joystick-base">
+      <div id="joystick-knob"></div>
+    </div>
+  </div>
+  <button id="btn-interact" class="mobile-btn">E</button>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,555 @@
+/* ============================================================
+   Reset & Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #1a1a2e;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#canvas {
+  display: block;
+  width: 100vw; height: 100vh;
+  touch-action: none;
+}
+
+/* ============================================================
+   Loading Screen
+   ============================================================ */
+#loading {
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+}
+
+.loading-inner {
+  text-align: center; color: white;
+}
+
+.loading-inner h1 {
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 800;
+  margin-bottom: 24px;
+  background: linear-gradient(90deg, #ffeaa7, #fdcb6e, #e17055);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.loading-bar {
+  width: 280px; height: 8px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 4px;
+  margin: 0 auto 12px;
+  overflow: hidden;
+}
+
+.loading-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ffeaa7, #e17055);
+  border-radius: 4px;
+  animation: loadfill 1.5s ease-in-out forwards;
+}
+
+@keyframes loadfill { from { width: 0 } to { width: 100% } }
+
+.loading-inner p { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
+
+/* ============================================================
+   HUD - Town
+   ============================================================ */
+#hud-town {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+
+/* Token bar */
+#token-bar {
+  position: absolute; top: 16px; right: 16px;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(6px);
+  color: #ffeaa7;
+  border-radius: 24px;
+  padding: 8px 16px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 1.1rem; font-weight: 700;
+  pointer-events: none;
+  border: 2px solid rgba(253,203,110,0.4);
+}
+
+.token-icon { font-size: 1.3rem; }
+.token-label { font-size: 0.8rem; color: rgba(255,255,255,0.6); }
+
+/* Task panel */
+#task-panel {
+  position: absolute; top: 16px; left: 16px;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(6px);
+  border-radius: 12px;
+  padding: 12px 14px;
+  min-width: 230px;
+  max-width: 270px;
+  pointer-events: auto;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.panel-title {
+  color: #ffeaa7;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.panel-title small { font-weight: 400; font-size: 0.72rem; color: rgba(255,255,255,0.5); text-transform: none; letter-spacing: 0; }
+
+#task-list {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+#task-list li {
+  display: flex; align-items: center; gap: 6px;
+  color: white; font-size: 0.82rem;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+#task-list li:last-child { border-bottom: none; }
+
+#task-list li.task-done { opacity: 0.5; }
+#task-list li.task-done .task-label { text-decoration: line-through; }
+
+.task-check { color: #00b894; font-size: 0.9rem; min-width: 14px; }
+.task-label { flex: 1; }
+.task-reward { color: #ffeaa7; font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+
+/* Action buttons */
+#action-btns {
+  position: absolute; bottom: 20px; right: 16px;
+  display: flex; gap: 8px;
+  pointer-events: auto;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 600;
+  transition: transform 0.1s, opacity 0.1s;
+}
+
+button:active { transform: scale(0.95); }
+
+#btn-build {
+  background: #6c5ce7;
+  color: white;
+  padding: 10px 18px;
+  font-size: 0.9rem;
+}
+
+#btn-coins {
+  background: linear-gradient(135deg, #f9ca24, #f0932b);
+  color: #1a1a1a;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(249,202,36,0.4);
+}
+
+#btn-undo {
+  background: rgba(0,0,0,0.6);
+  color: white;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+#btn-pause {
+  background: rgba(0,0,0,0.6);
+  color: white;
+  padding: 10px 14px;
+  font-size: 1rem;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* Mode label */
+#mode-label {
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  background: rgba(108,92,231,0.85);
+  color: white;
+  padding: 6px 18px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+#mode-label:not(:empty) { opacity: 1; }
+
+/* Interact prompt */
+#interact-prompt {
+  position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,0.75);
+  color: #ffeaa7;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  pointer-events: none;
+  border: 1px solid rgba(253,203,110,0.4);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+/* ============================================================
+   HUD - House
+   ============================================================ */
+#hud-house {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+
+#token-bar-house {
+  position: absolute; top: 16px; right: 16px;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(6px);
+  color: #ffeaa7;
+  border-radius: 24px;
+  padding: 8px 16px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 1.1rem; font-weight: 700;
+  pointer-events: none;
+  border: 2px solid rgba(253,203,110,0.4);
+}
+
+#action-btns-house {
+  position: absolute; bottom: 20px; right: 16px;
+  display: flex; gap: 8px;
+  pointer-events: auto;
+}
+
+#btn-furnish {
+  background: #00b894; color: white;
+  padding: 10px 18px; font-size: 0.9rem;
+}
+
+#btn-exit-house {
+  background: #e17055; color: white;
+  padding: 10px 18px; font-size: 0.9rem;
+}
+
+/* ============================================================
+   Build Panel
+   ============================================================ */
+#build-panel {
+  position: fixed; right: 0; top: 0; bottom: 0;
+  width: 220px;
+  background: rgba(20,20,40,0.92);
+  backdrop-filter: blur(8px);
+  border-left: 1px solid rgba(255,255,255,0.1);
+  padding: 16px 12px;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  z-index: 200;
+}
+
+#furniture-panel {
+  position: fixed; right: 0; top: 0; bottom: 0;
+  width: 220px;
+  background: rgba(20,20,40,0.92);
+  backdrop-filter: blur(8px);
+  border-left: 1px solid rgba(255,255,255,0.1);
+  padding: 16px 12px;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  z-index: 200;
+}
+
+.catalog-heading {
+  color: rgba(255,255,255,0.5);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 10px 0 4px;
+  font-weight: 700;
+}
+
+.catalog-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: rgba(255,255,255,0.07);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  text-align: left;
+  margin-bottom: 4px;
+  transition: background 0.15s;
+}
+
+.catalog-item:hover { background: rgba(255,255,255,0.14); }
+.catalog-item.selected { background: rgba(108,92,231,0.5); border-color: #6c5ce7; }
+
+.color-swatch {
+  display: inline-block;
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* ============================================================
+   Car Shop Panel
+   ============================================================ */
+#carshop-panel {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+}
+
+.modal-box {
+  background: white;
+  border-radius: 16px;
+  padding: 28px;
+  max-width: 480px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #2d3436;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+#carshop-cars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.car-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: #f8f9fa;
+  border-radius: 10px;
+  border: 1px solid #dee2e6;
+}
+
+.car-swatch {
+  width: 48px; height: 36px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 2px solid rgba(0,0,0,0.1);
+}
+
+.car-card > div { flex: 1; font-size: 0.9rem; color: #333; }
+.car-card strong { display: block; margin-bottom: 2px; }
+
+.buy-btn {
+  background: #6c5ce7; color: white;
+  padding: 8px 16px; border-radius: 8px;
+  font-size: 0.85rem; font-weight: 700;
+}
+
+.close-btn {
+  display: block;
+  margin: 20px auto 0;
+  background: #636e72; color: white;
+  padding: 10px 28px; border-radius: 8px;
+  font-size: 0.9rem; font-weight: 600;
+}
+
+/* ============================================================
+   Dialog Box
+   ============================================================ */
+#dialog-box {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 40px;
+  z-index: 600;
+}
+
+.dialog-inner {
+  background: white;
+  border-radius: 16px;
+  padding: 24px 28px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.dialog-name {
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.dialog-text {
+  color: #444;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+
+.dialog-close-btn {
+  background: #6c5ce7; color: white;
+  padding: 10px 28px; border-radius: 8px;
+  font-size: 0.9rem; font-weight: 700;
+}
+
+/* ============================================================
+   Notification Toast
+   ============================================================ */
+#notification {
+  position: fixed;
+  bottom: 100px; left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,0.82);
+  color: #ffeaa7;
+  padding: 10px 24px;
+  border-radius: 24px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 800;
+  white-space: nowrap;
+  max-width: 90vw;
+  text-align: center;
+}
+
+#notification.show { opacity: 1; }
+
+/* ============================================================
+   Pause Menu
+   ============================================================ */
+#pause-menu {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  align-items: center; justify-content: center;
+  z-index: 700;
+}
+
+#pause-menu .modal-box {
+  text-align: center;
+}
+
+.menu-btn {
+  display: block;
+  width: 100%;
+  background: #6c5ce7; color: white;
+  padding: 12px 0;
+  border-radius: 10px;
+  font-size: 1rem; font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.menu-btn.danger { background: #e17055; }
+
+.controls-hint {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 0.82rem;
+  color: #555;
+  line-height: 1.8;
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+/* ============================================================
+   Mobile Controls
+   ============================================================ */
+#mobile-controls {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 140px;
+  pointer-events: none;
+  z-index: 100;
+  display: none;
+}
+
+@media (pointer: coarse) {
+  #mobile-controls { display: block; }
+}
+
+#joystick-zone {
+  position: absolute;
+  bottom: 20px; left: 20px;
+  width: 110px; height: 110px;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: auto;
+}
+
+#joystick-base {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.35);
+  border: 2px solid rgba(255,255,255,0.3);
+  display: flex; align-items: center; justify-content: center;
+}
+
+#joystick-knob {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.7);
+}
+
+.mobile-btn {
+  position: absolute;
+  bottom: 28px; right: 20px;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: rgba(108,92,231,0.85);
+  color: white;
+  font-size: 1.2rem; font-weight: 700;
+  pointer-events: auto;
+  border: 2px solid rgba(255,255,255,0.3);
+}
+
+/* ============================================================
+   Scrollbar styling for panels
+   ============================================================ */
+#build-panel::-webkit-scrollbar,
+#furniture-panel::-webkit-scrollbar,
+.modal-box::-webkit-scrollbar { width: 5px; }
+
+#build-panel::-webkit-scrollbar-track,
+#furniture-panel::-webkit-scrollbar-track { background: transparent; }
+
+#build-panel::-webkit-scrollbar-thumb,
+#furniture-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
